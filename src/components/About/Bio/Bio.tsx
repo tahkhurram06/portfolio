@@ -32,10 +32,10 @@ export default function Bio() {
           className="mx-auto min-[801px]:mx-0 text-[16px] leading-relaxed"
           style={{ color: "var(--muted)" }}
         >
-          I&apos;m Taha, a self-taught frontend developer who learns by shipping
-          real projects rather than tutorials. I care about interfaces that feel
-          considered — smooth motion, clear hierarchy, no dead ends — and
-          I&apos;m currently deepening into full-stack work.
+          I&apos;m Taha, a self-taught full-stack developer who learns by shipping
+          real projects rather than tutorials. I build interfaces that feel
+          considered — smooth motion, clear hierarchy, no dead ends — backed
+          by APIs and databases I design and ship myself.
         </p>
       </div>
     </div>

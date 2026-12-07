@@ -4,7 +4,7 @@ import Contact from "../../components/Contact/Contact";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Get in touch with Taha Khurram — front-end developer based in Karachi, Pakistan, growing into full-stack work. Reach out about projects, roles, or collaborations.",
+    "Get in touch with Taha Khurram — full-stack developer based in Karachi, Pakistan. Reach out about projects, roles, or collaborations.",
 };
 
 export default function ContactPage() {

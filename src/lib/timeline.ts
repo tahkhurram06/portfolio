@@ -19,8 +19,8 @@ export const timeline: TimelineEntry[] = [
   },
   {
     year: "2026",
-    title: "Building a portfolio + full-stack skills",
+    title: "Shipping full-stack applications",
     description:
-      "Currently expanding into backend and shipping a personal portfolio site.",
+      "Built KaamConnect end to end — a Node/Express and PostgreSQL backend behind a React frontend — and shipped this portfolio site.",
   },
 ];

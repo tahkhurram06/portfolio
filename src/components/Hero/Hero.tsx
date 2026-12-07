@@ -25,16 +25,16 @@ export default function Hero() {
           className="mb-3.5 text-[clamp(20px,2.4vw,26px)] font-semibold"
           style={{ color: "var(--accent-2)" }}
         >
-          Front-End Developer
+          Full Stack Developer
         </p>
 
         <p
           className="mx-auto max-w-115 text-[17px] leading-relaxed min-[901px]:mx-0"
           style={{ color: "var(--muted)" }}
         >
-          Crafting scalable, pixel-perfect web experiences
-          <br className="hidden min-[901px]:inline" /> — and growing into
-          full-stack development.
+          Building scalable, pixel-perfect web experiences
+          <br className="hidden min-[901px]:inline" /> from front end to
+          back end.
         </p>
 
         <SocialLinks />
