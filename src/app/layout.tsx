@@ -23,15 +23,15 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://taha-khurram.vercel.app"),
 
   title: {
-    default: "Taha Khurram — Full Stack Developer",
+    default: "Taha Khurram — Front-End Developer",
     template: "%s | Taha Khurram",
   },
   description:
-    "Portfolio of Taha Khurram, a full-stack developer based in Karachi crafting scalable, pixel-perfect web experiences with React, Next.js, and TypeScript.",
+    "Portfolio of Taha Khurram, a front-end developer based in Karachi crafting scalable, pixel-perfect web experiences with React, Next.js, and TypeScript — growing into full-stack development.",
   keywords: [
     "Taha Khurram",
-    "Full Stack Developer",
     "Frontend Developer",
+    "Full Stack Developer",
     "React Developer",
     "Next.js Developer",
     "Web Developer Karachi",
@@ -40,18 +40,18 @@ export const metadata: Metadata = {
   authors: [{ name: "Taha Khurram" }],
   creator: "Taha Khurram",
   openGraph: {
-    title: "Taha Khurram — Full Stack Developer",
+    title: "Taha Khurram — Front-End Developer",
     description:
-      "Portfolio of Taha Khurram, a full-stack developer based in Karachi crafting scalable, pixel-perfect web experiences.",
+      "Portfolio of Taha Khurram, a front-end developer based in Karachi crafting scalable, pixel-perfect web experiences — growing into full-stack development.",
     siteName: "Taha Khurram",
     type: "website",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Taha Khurram — Full Stack Developer",
+    title: "Taha Khurram — Front-End Developer",
     description:
-      "Portfolio of Taha Khurram, a full-stack developer based in Karachi crafting scalable, pixel-perfect web experiences.",
+      "Portfolio of Taha Khurram, a front-end developer based in Karachi crafting scalable, pixel-perfect web experiences — growing into full-stack development.",
   },
 };
 
