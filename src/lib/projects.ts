@@ -13,6 +13,16 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    title: "KaamConnect",
+    description:
+      "House-shifting marketplace connecting customers with verified drivers and workers — live GPS tracking, QR-coded item tracking, and booking management end to end.",
+    tags: ["React", "Node.js", "Express", "PostgreSQL", "Prisma"],
+    gradient: "linear-gradient(135deg, #0d9488, #2dd4bf)",
+    href: "https://kaamconnect-frontend.vercel.app/",
+    githubHref: "https://github.com/tahkhurram06/kaamconnect-frontend",
+    image: "/projects/kaamconnect.png",
+  },
    {
     title: "SMIT Portal Mockup",
     description:
