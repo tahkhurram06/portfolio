@@ -12,6 +12,8 @@ import {
   SiNodedotjs,
   SiExpress,
   SiRedux,
+  SiPostgresql,
+  SiFirebase,
 } from "react-icons/si";
 
 export type Skill = {
@@ -37,4 +39,6 @@ export const skills: Skill[] = [
   { name: "Node.js", icon: SiNodedotjs, color: "#5FA04E" },
   { name: "Express", icon: SiExpress, color: "#FFFFFF", mono: true },
   { name: "Redux Toolkit", icon: SiRedux, color: "#764ABC" },
+  { name: "PostgreSQL", icon: SiPostgresql, color: "#4169E1" },
+  { name: "Firebase", icon: SiFirebase, color: "#FFCA28" },
 ];
