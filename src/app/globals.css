@@ -598,3 +598,51 @@ body {
     animation: none !important;
   }
 }
+/* ===== Scroll reveal (see Reveal.tsx) =====
+   Content is only hidden when a script can reveal it again and the
+   visitor hasn't asked for reduced motion. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.6s ease,
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .reveal[data-revealed] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ===== Reading progress bar =====
+   CSS scroll-driven animation; browsers without it just don't show it. */
+.scrollProgress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scrollProgress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 3px;
+    z-index: 1001;
+    pointer-events: none;
+    transform-origin: left;
+    background: linear-gradient(to right, var(--accent), var(--accent-2));
+    animation: scrollProgress linear;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes scrollProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

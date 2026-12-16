@@ -24,7 +24,7 @@ export default function SkillPill({
 
   return (
     <div
-      className="flex aspect-square w-21 shrink-0 flex-col items-center justify-center gap-3 rounded-2xl border transition-all duration-250 hover:-translate-y-1 sm:w-23 min-[701px]:w-25"
+      className="group/skill flex aspect-square w-21 shrink-0 flex-col items-center justify-center gap-3 rounded-2xl border transition-all duration-250 hover:-translate-y-1.5 sm:w-23 min-[701px]:w-25"
       style={{
         borderColor: hovered
           ? `color-mix(in srgb, ${color} 60%, transparent)`
@@ -38,7 +38,7 @@ export default function SkillPill({
       onMouseLeave={() => setHovered(false)}
     >
       <div
-        className="flex h-11 w-11 items-center justify-center rounded-xl border transition-all duration-250"
+        className="flex h-11 w-11 items-center justify-center rounded-xl border transition-all duration-300 group-hover/skill:scale-115 group-hover/skill:-rotate-6 motion-reduce:transform-none"
         style={{
           backgroundColor: mono ? "var(--surface-bg)" : color,
           borderColor: mono ? "var(--surface-border)" : "transparent",

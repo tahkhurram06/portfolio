@@ -1,17 +1,19 @@
+"use client";
+
 import Image from "next/image";
+import type { PointerEvent } from "react";
 import { FaGithub } from "react-icons/fa6";
 import type { Project } from "../../lib/projects";
 
-type ProjectCardProps = {
-  project: Project;
-  /** Smaller header, tighter padding/text — used for the homepage preview. */
-  compact?: boolean;
-};
+/** Feeds the pointer position to the card's spotlight gradient. */
+function trackPointer(e: PointerEvent<HTMLDivElement>) {
+  const card = e.currentTarget;
+  const rect = card.getBoundingClientRect();
+  card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+  card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+}
 
-export default function ProjectCard({
-  project,
-  compact = false,
-}: ProjectCardProps) {
+export default function ProjectCard({ project }: { project: Project }) {
   const {
     title,
     description,
@@ -28,18 +30,19 @@ export default function ProjectCard({
   // transforms, so the GitHub link's z-index reliably sits above the
   // full-card overlay link below.
   return (
-    <div className="group/card relative h-full rounded-2xl transition-transform duration-250 hover:-translate-y-1">
-      <div className="relative h-full overflow-hidden rounded-2xl border border-(--surface-border) bg-(--surface-bg) transition-colors duration-250 group-hover/card:border-(--surface-border-hover) group-hover/card:bg-(--surface-bg-hover)">
-        <div
-          className={`relative flex items-center justify-center overflow-hidden ${compact ? "h-21" : "h-30"}`}
-        >
+    <div
+      onPointerMove={trackPointer}
+      className="group/card relative h-full rounded-2xl transition-[translate,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_-18px_color-mix(in_srgb,var(--accent)_55%,transparent)]"
+    >
+      <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-(--surface-border) bg-(--surface-bg) transition-colors duration-300 group-hover/card:border-(--surface-border-hover)">
+        <div className="relative aspect-21/10 overflow-hidden border-b border-(--surface-border)">
           {image ? (
             <Image
               src={image}
               alt={title}
               fill
-              className="object-cover"
-              sizes={compact ? "220px" : "(min-width: 901px) 33vw, 85vw"}
+              className="object-cover object-top transition-transform duration-700 ease-out group-hover/card:scale-[1.07] motion-reduce:transition-none"
+              sizes="(min-width: 640px) 480px, 85vw"
             />
           ) : (
             // No screenshot yet — show the project's gradient with its
@@ -49,31 +52,38 @@ export default function ProjectCard({
               style={{ background: gradient }}
             >
               <span
-                className={`font-extrabold tracking-wide ${compact ? "text-[13px]" : "text-[16px]"}`}
+                className="text-[16px] font-extrabold tracking-wide"
                 style={{ color: labelColor ?? "#ffffff" }}
               >
                 {title}
               </span>
             </div>
           )}
+
+          {href && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 flex items-end justify-end bg-linear-to-t from-black/55 via-transparent to-transparent p-3 opacity-0 transition-opacity duration-300 group-focus-within/card:opacity-100 group-hover/card:opacity-100"
+            >
+              <span className="translate-y-2 rounded-full bg-(--accent-2) px-3 py-1.5 text-[12px] font-semibold text-(--accent-2-text) transition-transform duration-300 group-hover/card:translate-y-0">
+                View live ↗
+              </span>
+            </div>
+          )}
         </div>
 
-        <div className={compact ? "p-3" : "p-4"}>
-          <p
-            className={`mb-1 font-bold text-foreground ${compact ? "text-[13px]" : "text-[15px]"}`}
-          >
+        <div className="flex flex-1 flex-col p-4">
+          <p className="mb-1 text-[16px] font-bold text-foreground transition-colors duration-300 group-hover/card:text-(--accent)">
             {title}
           </p>
-          <p
-            className={`leading-relaxed text-(--muted) ${compact ? "mb-2 text-[11px]" : "mb-2.5 text-[12.5px]"}`}
-          >
+          <p className="mb-3 text-[13px] leading-relaxed text-(--muted)">
             {description}
           </p>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="mt-auto flex flex-wrap items-center gap-1.5">
             {tags.map((tag) => (
               <span
                 key={tag}
-                className={`rounded-full bg-[color-mix(in_srgb,var(--accent-2)_16%,transparent)] text-(--accent-2) ${compact ? "px-2 py-0.5 text-[10px]" : "px-2.5 py-1 text-[11px]"}`}
+                className="rounded-full bg-[color-mix(in_srgb,var(--accent-2)_16%,transparent)] px-2.5 py-1 text-[11px] text-(--accent-2)"
               >
                 {tag}
               </span>
@@ -85,20 +95,28 @@ export default function ProjectCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${title} on GitHub`}
-                className={`group/gh relative z-10 ml-auto flex items-center overflow-hidden rounded-full border border-(--surface-border) bg-(--surface-bg) text-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:border-(--accent-2) hover:bg-(--surface-bg-hover) hover:text-(--accent-2) hover:pr-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2 focus-visible:ring-offset-background ${compact ? "h-6 w-6 hover:w-auto" : "h-7 w-7 hover:w-auto"}`}
+                className="group/gh relative z-10 ml-auto flex h-7 w-7 items-center overflow-hidden rounded-full border border-(--surface-border) bg-(--surface-bg) text-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:w-auto hover:border-(--accent-2) hover:bg-(--surface-bg-hover) hover:pr-3 hover:text-(--accent-2) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                <span
-                  className={`flex shrink-0 items-center justify-center ${compact ? "h-6 w-6" : "h-7 w-7"}`}
-                >
-                  <FaGithub size={compact ? 13 : 15} />
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center">
+                  <FaGithub size={15} />
                 </span>
-                <span className="flex max-w-0 items-center gap-1 overflow-hidden text-[11px] font-medium whitespace-nowrap opacity-0 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] delay-75 group-hover/gh:max-w-35 group-hover/gh:opacity-100">
+                <span className="flex max-w-0 items-center gap-1 overflow-hidden text-[11px] font-medium whitespace-nowrap opacity-0 transition-all delay-75 duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/gh:max-w-35 group-hover/gh:opacity-100">
                   View on GitHub <span aria-hidden="true">→</span>
                 </span>
               </a>
             )}
           </div>
         </div>
+
+        {/* Spotlight that follows the pointer. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/card:opacity-100"
+          style={{
+            background:
+              "radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%)",
+          }}
+        />
       </div>
 
       {/* Stretched link: a real <a> covering the whole card, so middle-click,

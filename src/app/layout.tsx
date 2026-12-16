@@ -71,6 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: themeInitScript }}
         />
+        <div className="scrollProgress" aria-hidden="true" />
         <HexGridBackground />
         <Navbar />
         {children}

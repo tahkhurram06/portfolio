@@ -22,7 +22,7 @@ export default function Home() {
         <PersonalNotes />
 
         <div id="projects" data-nav-section className="scroll-mt-24">
-          <Projects limit={3} showViewAll singleRow />
+          <Projects showViewAll slider />
         </div>
       </div>
     </div>
