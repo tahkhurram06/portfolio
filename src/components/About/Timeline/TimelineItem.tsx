@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import usePrefersReducedMotion from "../../../lib/usePrefersReducedMotion";
 
 type TimelineItemProps = {
   year: string;
@@ -34,35 +35,28 @@ export default function TimelineItem({
   // One-shot reveal: once an item has slid in, it stays in — this isn't
   // meant to replay every time you scroll past it, just to greet it
   // the first time it enters the viewport.
-  const [revealed, setRevealed] = useState(false);
+  const [seen, setSeen] = useState(false);
   // Flips on once the entrance pop has finished, handing control of the
   // marker's size over to scroll-driven proximity instead of the
   // one-time entrance animation.
-  const [settled, setSettled] = useState(false);
+  const [entered, setEntered] = useState(false);
   // 0 (flow line is still well above this item) to 1 (the line has
   // reached or passed it). Drives how big the marker grows.
-  const [proximity, setProximity] = useState(0);
-  const reducedMotionRef = useRef(false);
+  const [scrollProximity, setScrollProximity] = useState(0);
+  // Reduced-motion users get the finished state straight away.
+  const reducedMotion = usePrefersReducedMotion();
+  const revealed = seen || reducedMotion;
+  const settled = entered || reducedMotion;
+  const proximity = reducedMotion ? 1 : scrollProximity;
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    reducedMotionRef.current = prefersReduced;
-    if (prefersReduced) {
-      setRevealed(true);
-      setSettled(true);
-      setProximity(1);
-      return;
-    }
+    if (!el || reducedMotion) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setRevealed(true);
+          setSeen(true);
           observer.disconnect();
         }
       },
@@ -72,20 +66,20 @@ export default function TimelineItem({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [reducedMotion]);
 
   // Once revealed, let the entrance pop finish on its own before handing
   // the marker's size over to scroll-driven growth — otherwise the two
   // animations fight over the same transform.
   useEffect(() => {
-    if (!revealed || reducedMotionRef.current) return;
+    if (!revealed || reducedMotion) return;
     const ENTRANCE_MS = 520;
-    const t = setTimeout(() => setSettled(true), delay + ENTRANCE_MS);
+    const t = setTimeout(() => setEntered(true), delay + ENTRANCE_MS);
     return () => clearTimeout(t);
-  }, [revealed, delay]);
+  }, [revealed, delay, reducedMotion]);
 
   useEffect(() => {
-    if (!settled || reducedMotionRef.current) return;
+    if (!settled || reducedMotion) return;
     const el = ref.current;
     if (!el) return;
 
@@ -100,7 +94,7 @@ export default function TimelineItem({
           : distance >= GROW_WINDOW_PX
             ? 0
             : 1 - distance / GROW_WINDOW_PX;
-      setProximity(t);
+      setScrollProximity(t);
     };
 
     const onScroll = () => {
@@ -116,7 +110,7 @@ export default function TimelineItem({
       window.removeEventListener("resize", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [settled, activeLinePx]);
+  }, [settled, activeLinePx, reducedMotion]);
 
   const markerScale = !revealed
     ? 0

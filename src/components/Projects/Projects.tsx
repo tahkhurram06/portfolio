@@ -20,6 +20,8 @@ type ProjectsProps = {
    * scrolls horizontally instead of wrapping.
    */
   singleRow?: boolean;
+  /** Render the heading as the page's <h1> (the /projects page). */
+  pageTitle?: boolean;
 };
 
 export default function Projects({
@@ -27,17 +29,19 @@ export default function Projects({
   showViewAll,
   compact = false,
   singleRow = false,
+  pageTitle = false,
 }: ProjectsProps) {
+  const Heading = pageTitle ? "h1" : "h2";
   const list = typeof limit === "number" ? projects.slice(0, limit) : projects;
 
   return (
     <section className="animate-fade-up">
-      <h2
+      <Heading
         className="mb-7 text-[22px] font-bold sm:mb-8 sm:text-2xl"
         style={{ color: "var(--foreground)" }}
       >
         Projects
-      </h2>
+      </Heading>
 
       {compact ? (
         <div className="flex flex-wrap gap-4">

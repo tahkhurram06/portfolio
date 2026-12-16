@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import NavLink from "./NavLink";
 import ThemeToggle from "../ThemeToggle/ThemeToggle";
 import Logo from "../Logo/Logo";
+import usePrefersReducedMotion from "../../lib/usePrefersReducedMotion";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -41,17 +42,9 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [prefersReduced, setPrefersReduced] = useState(false);
+  const prefersReduced = usePrefersReducedMotion();
   const drawerRef = useRef<HTMLDivElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReduced(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setPrefersReduced(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 12);
@@ -96,6 +89,7 @@ export default function Navbar() {
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
     first?.focus();
+    const hamburger = hamburgerRef.current;
 
     const handleTrap = (e: KeyboardEvent) => {
       if (e.key !== "Tab" || focusable.length === 0) return;
@@ -110,27 +104,25 @@ export default function Navbar() {
     window.addEventListener("keydown", handleTrap);
     return () => {
       window.removeEventListener("keydown", handleTrap);
-      hamburgerRef.current?.focus();
+      hamburger?.focus();
     };
   }, [menuOpen]);
 
   // Single tracker for which section is active. Runs only on "/" since
   // that's the only page with [data-nav-section] elements.
   useEffect(() => {
-    if (pathname !== "/") {
-      setActiveSection(null);
-      return;
-    }
+    if (pathname !== "/") return;
 
     const sections = Array.from(
       document.querySelectorAll<HTMLElement>("[data-nav-section]"),
     );
-    if (sections.length === 0) {
-      setActiveSection(null);
-      return;
-    }
+    if (sections.length === 0) return;
 
     const computeActive = () => {
+      // The page can still be hidden while it streams in. Every rect reads
+      // as 0 then, which would light up the last link, so wait for layout.
+      if (sections.every((s) => s.getClientRects().length === 0)) return;
+
       // Pick the last section whose top has crossed the active line —
       // i.e. the section currently "owning" that band of the viewport.
       let current: string | null = null;
@@ -158,12 +150,17 @@ export default function Navbar() {
       setActiveSection(current);
     };
 
-    computeActive();
+    // Fires once on observe, and again when the sections get (or change)
+    // their size, so no scroll is needed to correct the highlight.
+    const observer = new ResizeObserver(computeActive);
+    sections.forEach((section) => observer.observe(section));
     window.addEventListener("scroll", computeActive, { passive: true });
     window.addEventListener("resize", computeActive);
     return () => {
+      observer.disconnect();
       window.removeEventListener("scroll", computeActive);
       window.removeEventListener("resize", computeActive);
+      setActiveSection(null);
     };
   }, [pathname]);
 

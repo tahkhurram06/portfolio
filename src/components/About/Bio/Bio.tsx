@@ -24,9 +24,9 @@ export default function Bio() {
           About me
         </p>
 
-        <h1 className="mb-4 text-[clamp(32px,5vw,44px)] leading-tight font-extrabold tracking-tight bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(to right, var(--accent), var(--accent-mid), var(--accent-2))" }}>
+        <h2 className="mb-4 text-[clamp(32px,5vw,44px)] leading-tight font-extrabold tracking-tight bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(to right, var(--accent), var(--accent-mid), var(--accent-2))" }}>
           Building things for the web.
-        </h1>
+        </h2>
 
         <p
           className="mx-auto min-[801px]:mx-0 text-[16px] leading-relaxed"

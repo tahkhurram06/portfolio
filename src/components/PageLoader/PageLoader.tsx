@@ -15,16 +15,6 @@ export default function PageLoader() {
   const [fading, setFading] = useState(false);
 
   useEffect(() => {
-    // Respect reduced-motion users entirely — skip the animation and
-    // don't hold the page hostage for it.
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (prefersReduced) {
-      setVisible(false);
-      return;
-    }
-
     const fadeTimer = setTimeout(() => setFading(true), DISPLAY_MS);
     const hideTimer = setTimeout(() => setVisible(false), DISPLAY_MS + FADE_MS);
     return () => {
@@ -37,7 +27,9 @@ export default function PageLoader() {
 
   return (
     <div
-      className="fixed inset-0 z-[100000] flex items-center justify-center transition-opacity duration-500 ease-out"
+      // Reduced-motion users never see the loader (motion-reduce:hidden),
+      // so the page isn't held back for them.
+      className="motion-reduce:hidden fixed inset-0 z-[100000] flex items-center justify-center transition-opacity duration-500 ease-out"
       style={{
         backgroundColor: "var(--background)",
         opacity: fading ? 0 : 1,

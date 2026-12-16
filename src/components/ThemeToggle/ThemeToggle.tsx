@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 function applyTheme(isDark: boolean) {
   const root = document.documentElement;
@@ -8,23 +8,33 @@ function applyTheme(isDark: boolean) {
   root.classList.toggle("light", !isDark);
 }
 
-export default function ThemeToggle() {
-  const [mounted, setMounted] = useState(false);
-  const [isDark, setIsDark] = useState(false);
+// The class on <html> is the source of truth, so the toggle can't disagree
+// with what's shown.
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return () => observer.disconnect();
+}
 
-  // The inline init script in layout.tsx (themeInitScript) has already
-  // put the right class on <html> before first paint. Here we only sync
-  // React state to it, so the toggle can't disagree with what's shown.
-  useLayoutEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
-    setMounted(true);
-  }, []);
+const getIsDark = () => document.documentElement.classList.contains("dark");
+// Unknown on the server and during hydration.
+const getServerIsDark = () => null;
+
+export default function ThemeToggle() {
+  const isDark = useSyncExternalStore<boolean | null>(
+    subscribe,
+    getIsDark,
+    getServerIsDark,
+  );
+  const mounted = isDark !== null;
 
   const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
     const next = !isDark;
 
     const commit = () => {
-      setIsDark(next);
       applyTheme(next);
       try {
         localStorage.setItem("theme", next ? "dark" : "light");
