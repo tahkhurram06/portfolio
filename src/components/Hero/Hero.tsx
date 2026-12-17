@@ -1,12 +1,10 @@
 import Image from "next/image";
 import HeroImg from "../../../public/hero-img.jpg";
 import SocialLinks from "../SocialLinks/SocialLinks";
-import FloatingBotUFO from "../FloatingBot/FloatingBot";
 
 export default function Hero() {
   return (
     <section className="mx-auto flex min-h-screen w-full max-w-290 flex-col-reverse items-center justify-center gap-10 px-6 pt-35 pb-16 text-center min-[901px]:min-h-0 min-[901px]:flex-row min-[901px]:justify-center min-[901px]:gap-12 min-[901px]:px-8 min-[901px]:pt-40 min-[901px]:pb-20 min-[901px]:text-left min-[1280px]:min-h-screen min-[1280px]:justify-between">
-      <FloatingBotUFO />
       <div className="max-w-full min-[901px]:max-w-140 min-[1280px]:flex-1">
         <p
           className="mb-2 flex items-center justify-center gap-2 text-lg min-[901px]:justify-start"

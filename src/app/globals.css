@@ -583,3 +583,104 @@ body {
     transform: scaleX(1);
   }
 }
+
+/* ===== Welcome intro (see WelcomeIntro.tsx) ===== */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  overflow: hidden;
+  cursor: pointer;
+  /* If the script never runs, don't leave the page covered. */
+  animation: introFailsafe 0s linear 8s forwards;
+}
+
+.intro__curtain {
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+}
+
+.intro__ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  filter: drop-shadow(0 0 12px var(--accent));
+}
+.intro__ring polygon {
+  vector-effect: non-scaling-stroke;
+}
+
+.intro__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.intro__logo {
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 55%, transparent));
+}
+.intro__logo path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.01;
+  animation: introDraw 0.7s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+.intro__logo g:nth-of-type(2) path {
+  animation-delay: 0.35s;
+}
+
+.intro__char {
+  display: inline-block;
+  white-space: pre;
+  color: var(--foreground);
+  opacity: 0;
+  animation: introChar 0.35s ease-out forwards;
+}
+
+@keyframes introDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes introChar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(5px);
+    color: var(--accent);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes introFailsafe {
+  to {
+    visibility: hidden;
+  }
+}
+
+[data-intro="seen"] .intro {
+  display: none;
+}
+@media (scripting: none) {
+  .intro {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}

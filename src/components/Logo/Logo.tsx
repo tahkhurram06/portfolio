@@ -27,7 +27,7 @@ export default function Logo({ className }: LogoProps) {
         fill="none"
       >
         {/* Left brace */}
-        <path
+        <path pathLength={1}
           d="M76 46
              C60 46 54 54 54 68
              L54 88
@@ -37,7 +37,7 @@ export default function Logo({ className }: LogoProps) {
              C54 146 60 154 76 154"
         />
         {/* Right brace */}
-        <path
+        <path pathLength={1}
           d="M124 46
              C140 46 146 54 146 68
              L146 88
@@ -57,11 +57,11 @@ export default function Logo({ className }: LogoProps) {
         fill="none"
       >
         {/* T */}
-        <path d="M76 76 H100" />
-        <path d="M88 76 V124" />
+        <path pathLength={1} d="M76 76 H100" />
+        <path pathLength={1} d="M88 76 V124" />
         {/* K */}
-        <path d="M112 76 V124" />
-        <path d="M136 76 L112 100 L136 124" />
+        <path pathLength={1} d="M112 76 V124" />
+        <path pathLength={1} d="M136 76 L112 100 L136 124" />
       </g>
     </svg>
   );

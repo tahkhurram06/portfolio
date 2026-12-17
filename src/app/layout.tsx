@@ -5,7 +5,7 @@ import "./globals.css";
 import HexGridBackground from "../components/BackGround/HexGridBackground";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
-import PageLoader from "../components/PageLoader/PageLoader";
+import WelcomeIntro from "../components/WelcomeIntro/WelcomeIntro";
 import DevConsoleFilter from "../components/DevConsoleFilter/DevConsoleFilter";
 import { themeInitScript } from "../lib/themeScript";
 
@@ -62,10 +62,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <head />
+      <head>
+        {/* Runs before the first paint, so returning to the site within a
+            session never flashes the welcome intro. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("introSeen"))document.documentElement.dataset.intro="seen"}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         <DevConsoleFilter />
-        <PageLoader />
+        <WelcomeIntro />
         <Script
           id="theme-init"
           strategy="beforeInteractive"
