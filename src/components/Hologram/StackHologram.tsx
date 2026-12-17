@@ -18,6 +18,10 @@ const PITCH = 0.3;
 const STIFFNESS = 55;
 const DAMPING = 11;
 const TAU = Math.PI * 2;
+/** Radians turned per pixel dragged. */
+const TURN = 0.011;
+/** Seconds a shape stays where you left it before drifting back. */
+const REST_S = 1.6;
 
 type Particle = {
   x: number;
@@ -111,12 +115,20 @@ export default function StackHologram() {
     let time = 0;
     let held = 0;
     let yaw = 0;
-    let spin = 0;
+    let spin = 0; // momentum after a flick, in radians per second
+    let lift = 0; // extra pitch from dragging up and down
+    let rest = 0;
     let tiltX = 0;
     let tiltY = 0;
     let shock = 1; // 0 to 1 while the ripple from a change is spreading
     let pointer: { x: number; y: number } | null = null;
-    let drag: { x: number; travelled: number } | null = null;
+    let drag: {
+      id: number;
+      x: number;
+      y: number;
+      at: number;
+      travelled: number;
+    } | null = null;
     let frame = 0;
     let last = 0;
     // How many particles get drawn, and a running average of the frame time.
@@ -145,8 +157,8 @@ export default function StackHologram() {
       const turn = yaw + tiltX;
       const cosY = Math.cos(turn);
       const sinY = Math.sin(turn);
-      const cosX = Math.cos(PITCH + tiltY);
-      const sinX = Math.sin(PITCH + tiltY);
+      const cosX = Math.cos(PITCH + tiltY + lift);
+      const sinX = Math.sin(PITCH + tiltY + lift);
 
       const project = (x: number, y: number, z: number) => {
         const x1 = x * cosY + z * sinY;
@@ -241,7 +253,8 @@ export default function StackHologram() {
           particle.z,
         );
 
-        if (pointer) {
+        // No scattering while dragging, so the shape holds as it turns.
+        if (pointer && !drag) {
           const dx = p.x + particle.ox - pointer.x;
           const dy = p.y + particle.oy - pointer.y;
           const distance = Math.hypot(dx, dy);
@@ -312,24 +325,32 @@ export default function StackHologram() {
     const step = (dt: number) => {
       time += dt;
       shock = Math.min(1, shock + dt * 1.4);
-      // Resting the mouse on it pauses the tour.
-      if (!pointer) held += dt;
+      // Resting the mouse on it, or holding it, pauses the tour.
+      if (!pointer && !drag) held += dt;
       if (held > HOLD_S) show(activeRef.current + 1);
 
-      spin *= Math.exp(-3 * dt);
-      yaw += spin * dt;
-      if (SHAPES[activeRef.current].spins) {
-        yaw += dt * 0.55;
-      } else {
-        // Ease back to a gentle sway, taking the short way round.
-        const off = Math.sin(time * 0.75) * 0.42 - yaw;
-        yaw += Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, dt * 2.5);
-      }
+      if (!drag) {
+        rest = Math.max(0, rest - dt);
+        spin *= Math.exp(-3 * dt);
+        yaw += spin * dt;
+        if (rest === 0) {
+          lift *= Math.exp(-2.5 * dt);
+          if (SHAPES[activeRef.current].spins) {
+            yaw += dt * 0.55;
+          } else {
+            // Ease back to a gentle sway, taking the short way round.
+            const off = Math.sin(time * 0.75) * 0.42 - yaw;
+            yaw +=
+              Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, dt * 2.5);
+          }
+        }
 
-      const leanX = pointer ? (pointer.x / size - 0.5) * 0.7 : 0;
-      const leanY = pointer ? (pointer.y / size - 0.5) * -0.45 : 0;
-      tiltX += (leanX - tiltX) * Math.min(1, dt * 5);
-      tiltY += (leanY - tiltY) * Math.min(1, dt * 5);
+        // Lean towards a hovering mouse.
+        const leanX = pointer ? (pointer.x / size - 0.5) * -0.6 : 0;
+        const leanY = pointer ? (pointer.y / size - 0.5) * -0.45 : 0;
+        tiltX += (leanX - tiltX) * Math.min(1, dt * 5);
+        tiltY += (leanY - tiltY) * Math.min(1, dt * 5);
+      }
 
       for (const particle of particles) {
         if (particle.next) {
@@ -392,25 +413,55 @@ export default function StackHologram() {
       return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     };
     const onDown = (e: PointerEvent) => {
-      drag = { x: e.clientX, travelled: 0 };
+      // One finger at a time, main mouse button only.
+      if (drag || e.button !== 0) return;
+      drag = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        at: e.timeStamp,
+        travelled: 0,
+      };
+      spin = 0;
       canvas.setPointerCapture(e.pointerId);
     };
     const onMove = (e: PointerEvent) => {
+      if (drag && e.pointerId !== drag.id) return;
       pointer = locate(e);
       if (!drag) return;
-      const moved = e.clientX - drag.x;
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      const seconds = Math.max((e.timeStamp - drag.at) / 1000, 1 / 120);
       drag.x = e.clientX;
-      drag.travelled += Math.abs(moved);
-      yaw += moved * 0.012;
-      spin = moved * 0.5;
+      drag.y = e.clientY;
+      drag.at = e.timeStamp;
+      drag.travelled += Math.hypot(dx, dy);
+      // Negative, so the side facing you follows your hand.
+      const turned = -dx * TURN;
+      yaw += turned;
+      spin = Math.max(-8, Math.min(8, turned / seconds));
+      // Fingers moving up or down are scrolling the page.
+      if (e.pointerType === "mouse") {
+        lift = Math.max(-0.8, Math.min(0.8, lift + dy * TURN * 0.7));
+      }
+      if (reducedMotion) draw(0);
     };
     const onUp = (e: PointerEvent) => {
-      if (drag && drag.travelled < 6) show(activeRef.current + 1);
+      if (!drag || e.pointerId !== drag.id) return;
+      if (drag.travelled < 6) {
+        spin = 0;
+        show(activeRef.current + 1);
+      } else {
+        rest = REST_S;
+        // Held still before letting go: no flick.
+        if (e.timeStamp - drag.at > 80) spin = 0;
+      }
       drag = null;
       // A finger leaves no hover behind.
       if (e.pointerType !== "mouse") pointer = null;
     };
     const onLeave = () => {
+      if (drag) rest = REST_S;
       pointer = null;
       drag = null;
     };
@@ -464,7 +515,7 @@ export default function StackHologram() {
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="absolute -top-[6%] -left-[6%] h-[112%] w-[112%] touch-pan-y select-none"
+        className="absolute -top-[6%] -left-[6%] h-[112%] w-[112%] cursor-grab touch-pan-y select-none active:cursor-grabbing"
       />
 
       <div className="pointer-events-none absolute inset-x-0 -bottom-3 flex flex-col items-center gap-1">
