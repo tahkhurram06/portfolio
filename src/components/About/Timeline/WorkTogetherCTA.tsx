@@ -1,288 +1,229 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+
+/** What the robot says, one more line each time it is tapped. */
+const LINES = [
+  "Hi, human 👋",
+  "Got a project?",
+  "Let's build it ⚡",
+  "Beep boop. Say hi!",
+];
 
 export default function WorkTogetherCTA() {
-  const [bounceKey, setBounceKey] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [taps, setTaps] = useState(0);
+  const line = LINES[taps % LINES.length];
 
-  const triggerBounce = () => setBounceKey((k) => k + 1);
+  // The eyes follow the pointer, only while the card is on screen.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const look = (e: PointerEvent) => {
+      const box = root.getBoundingClientRect();
+      const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+      const x = clamp((e.clientX - (box.left + box.width / 2)) / 220);
+      const y = clamp((e.clientY - (box.top + 90)) / 220);
+      root.style.setProperty("--look-x", `${x * 7}px`);
+      root.style.setProperty("--look-y", `${y * 5}px`);
+    };
+    const events = ["pointermove", "pointerdown"] as const;
+    const unlisten = () =>
+      events.forEach((name) => window.removeEventListener(name, look));
+    const seen = new IntersectionObserver(([entry]) => {
+      unlisten();
+      if (entry.isIntersecting) {
+        events.forEach((name) =>
+          window.addEventListener(name, look, { passive: true }),
+        );
+      }
+    });
+    seen.observe(root);
+
+    return () => {
+      seen.disconnect();
+      unlisten();
+    };
+  }, []);
 
   return (
-    <div className="ctaGroup mx-auto flex w-full max-w-70 flex-col items-center self-center text-center min-[901px]:self-center">
-      <div
-        role="button"
-        tabIndex={0}
-        aria-label="Bounce the UFO"
-        onClick={triggerBounce}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            triggerBounce();
-          }
-        }}
-        className="ctaUfoWrap"
+    <div
+      ref={rootRef}
+      className="ctaGroup mx-auto flex w-full max-w-70 flex-col items-center self-center text-center"
+    >
+      <button
+        type="button"
+        aria-label="Say hi to the robot"
+        onClick={() => setTaps((n) => n + 1)}
+        className="ctaBot"
       >
-        <div className="ctaGlowHalo" aria-hidden="true" />
-        <span key={bounceKey} className={bounceKey > 0 ? "ctaBounce" : ""}>
-          <svg
-            width="130"
-            height="170"
-            viewBox="0 0 130 190"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="ctaUfoSvg"
-          >
+        <span className="ctaReadout" aria-live="polite">
+          <span key={line} className="ctaType">
+            {line}
+          </span>
+        </span>
+
+        <span key={taps} className={taps > 0 ? "ctaHop" : "ctaStill"}>
+          <svg width="200" height="196" viewBox="0 0 200 196" aria-hidden="true">
             <defs>
-              <linearGradient id="ctaBeam" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#5eead4" stopOpacity="0.55" />
-                <stop offset="100%" stopColor="#2dd4bf" stopOpacity="0" />
-              </linearGradient>
-              <radialGradient id="ctaDome" cx="38%" cy="28%" r="80%">
-                <stop offset="0%" stopColor="#fff5f0" />
-                <stop offset="40%" stopColor="#f2613f" />
-                <stop offset="100%" stopColor="#8a2e14" />
-              </radialGradient>
-              <linearGradient id="ctaBody" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#163832" />
-                <stop offset="100%" stopColor="#081a16" />
-              </linearGradient>
-              <linearGradient id="ctaRim" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#2dd4bf" />
-                <stop offset="55%" stopColor="#5eead4" />
-                <stop offset="100%" stopColor="#f2613f" />
-              </linearGradient>
+              <clipPath id="ctaVisorClip">
+                <rect x="64" y="56" width="72" height="42" rx="17" />
+              </clipPath>
             </defs>
 
-            <g className="ctaHoverGroup">
+            {/* hex projector, as under the hologram */}
+            {[62, 44, 26].map((r, i) => (
               <polygon
-                points="26,66 104,66 128,180 2,180"
-                fill="url(#ctaBeam)"
-                className="ctaBeamPulse"
+                key={r}
+                className="ctaHex"
+                style={{ animationDelay: `${(2 - i) * 0.25}s` }}
+                points={`${100 + r},176 ${100 + r / 2},${176 + r * 0.22} ${100 - r / 2},${176 + r * 0.22} ${100 - r},176 ${100 - r / 2},${176 - r * 0.22} ${100 + r / 2},${176 - r * 0.22}`}
               />
+            ))}
+            <polygon className="ctaLight" points="56,176 144,176 118,150 82,150" />
 
-              <ellipse
-                cx="65"
-                cy="60"
-                rx="12"
-                ry="4.5"
-                fill="#000"
-                opacity="0.22"
-              />
-              <ellipse
-                cx="65"
-                cy="60"
-                rx="54"
-                ry="13"
-                fill="url(#ctaBody)"
-                stroke="url(#ctaRim)"
-                strokeWidth="1.6"
-              />
-              <ellipse
-                cx="65"
-                cy="53"
-                rx="35"
-                ry="8"
-                fill="none"
-                stroke="#085041"
-                strokeWidth="1"
-                opacity="0.6"
-              />
+            <g className="ctaFloat">
+              {/* antenna */}
+              <path className="ctaWire" d="M100 42 V24" />
+              <circle className="ctaPing" cx="100" cy="19" r="6" />
+              <circle className="ctaTip" cx="100" cy="19" r="5" />
 
-              <circle
-                cx="65"
-                cy="40"
-                r="23"
-                fill="url(#ctaDome)"
-                stroke="#f0fdfa"
-                strokeWidth="1.3"
-              />
-              <ellipse
-                cx="55"
-                cy="31"
-                rx="8"
-                ry="5"
-                fill="#ffffff"
-                opacity="0.35"
-              />
-              <ellipse
-                cx="80"
-                cy="48"
-                rx="9"
-                ry="6"
-                fill="#f2613f"
-                opacity="0.18"
-              />
+              {/* head */}
+              <rect className="ctaShell" x="42" y="62" width="14" height="30" rx="6" />
+              <rect className="ctaShell" x="144" y="62" width="14" height="30" rx="6" />
+              <rect className="ctaShell" x="53" y="42" width="94" height="72" rx="26" />
+              <rect className="ctaVisor" x="64" y="56" width="72" height="42" rx="17" />
+              <g clipPath="url(#ctaVisorClip)">
+                <rect className="ctaScan" x="64" y="52" width="72" height="3" />
+              </g>
+              <g className="ctaEyes">
+                <g className="ctaBlink">
+                  <rect x="79" y="68" width="12" height="18" rx="6" />
+                  <rect x="109" y="68" width="12" height="18" rx="6" />
+                </g>
+                <path className="ctaSmile" d="M77 82 q8 -13 16 0 M107 82 q8 -13 16 0" />
+              </g>
 
-              {[0, 1, 2, 3, 4, 5].map((i) => {
-                const x = 24 + i * 15;
-                const y = 60 + Math.sin(i * 0.9) * 3.5;
-                return (
-                  <circle
-                    key={i}
-                    cx={x}
-                    cy={y}
-                    r="2.6"
-                    fill={i % 2 === 0 ? "#f0fdfa" : "#f2613f"}
-                    className="ctaChaseLight"
-                    style={{ animationDelay: `${i * 0.18}s` }}
-                  />
-                );
-              })}
+              {/* neck, body and power core */}
+              <path className="ctaWire" d="M92 118 H108" />
+              <path className="ctaShell" d="M68 123 H132 L122 150 Q120 155 114 155 H86 Q80 155 78 150 Z" />
+              <polygon className="ctaCore" points="109,138 104.5,145.8 95.5,145.8 91,138 95.5,130.2 104.5,130.2" />
+
+              {/* floating hands; the right one waves */}
+              <rect className="ctaShell" x="44" y="124" width="15" height="21" rx="7.5" />
+              <g className="ctaWave">
+                <rect className="ctaShell" x="147" y="108" width="17" height="23" rx="8.5" />
+                <path className="ctaWire" d="M149 122 l-6 -5" />
+              </g>
             </g>
           </svg>
         </span>
-      </div>
+      </button>
 
-      <div className="ctaTextGlow">
-        <h3
-          className="mb-2 text-[21px] font-bold"
-          style={{ color: "var(--foreground)" }}
-        >
-          Want to work together?
-        </h3>
-        <p
-          className="mb-5 text-[13.5px] leading-relaxed"
-          style={{ color: "var(--muted)" }}
-        >
-          Got a project, a role, or just want to chat — I&apos;d love to hear
-          from you.
-        </p>
-        <a
-          href="/contact"
-          className="ctaLink inline-flex items-center gap-1.5 rounded-full border px-5 py-2.5 text-sm font-semibold transition-all duration-250 hover:-translate-y-px"
-          style={{
-            color: "var(--accent-2-text)",
-            borderColor: "var(--accent-2)",
-            backgroundColor: "var(--accent-2)",
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = "var(--accent-2-hover)";
-            e.currentTarget.style.backgroundColor = "var(--accent-2-hover)";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.borderColor = "var(--accent-2)";
-            e.currentTarget.style.backgroundColor = "var(--accent-2)";
-          }}
-        >
-          Get in touch <span aria-hidden="true">→</span>
-        </a>
-      </div>
+      <h3 className="mt-3 mb-2 text-[21px] font-bold text-(--foreground)">
+        Want to work together?
+      </h3>
+      <p className="mb-5 text-[13.5px] leading-relaxed text-(--muted)">
+        Got a project, a role, or just want to chat — I&apos;d love to hear from
+        you.
+      </p>
+      <Link
+        href="/contact"
+        className="ctaLink inline-flex items-center gap-1.5 rounded-full border border-(--accent-2) bg-(--accent-2) px-5 py-2.5 text-sm font-semibold text-(--accent-2-text) transition-all duration-250 hover:-translate-y-px hover:border-(--accent-2-hover) hover:bg-(--accent-2-hover)"
+      >
+        Get in touch <span aria-hidden="true">→</span>
+      </Link>
 
       <style>{`
-        .ctaUfoWrap {
-          position: relative;
-          display: inline-flex;
+        .ctaBot {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 6px;
+          width: 200px;
           cursor: pointer;
+          border-radius: 16px;
           outline: none;
         }
-        .ctaUfoWrap:focus-visible {
+        .ctaBot:focus-visible {
           box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
-          border-radius: 16px;
         }
+        .ctaBot svg { display: block; overflow: visible; }
 
-        .ctaGlowHalo {
-          position: absolute;
-          inset: -26px;
-          border-radius: 50%;
-          background: radial-gradient(circle, rgba(45,212,191,0.32), transparent 70%);
-          opacity: 0.32;
-          transform: scale(1);
-          transition: opacity 0.4s ease, transform 0.4s ease;
-          pointer-events: none;
-          z-index: -1;
+        .ctaReadout {
+          display: inline-flex;
+          align-items: center;
+          height: 30px;
+          padding: 0 14px;
+          border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+          border-radius: 8px;
+          background: color-mix(in srgb, var(--accent) 10%, var(--background));
+          box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 35%, transparent);
+          font-family: var(--font-mono, monospace);
+          font-size: 12.5px;
+          font-weight: 600;
+          color: var(--foreground);
+          white-space: nowrap;
         }
-        .ctaUfoWrap:hover .ctaGlowHalo,
-        .ctaUfoWrap:focus-visible .ctaGlowHalo,
-        .ctaGroup:has(.ctaLink:hover) .ctaGlowHalo,
-        .ctaGroup:has(.ctaLink:focus-visible) .ctaGlowHalo {
-          opacity: 0.75;
-          transform: scale(1.45);
-        }
+        .ctaReadout::before { content: ">"; margin-right: 7px; color: var(--accent-2); }
+        .ctaReadout::after { content: ""; width: 6px; height: 13px; margin-left: 4px; background: var(--accent); animation: ctaCaretKf 1s steps(1) infinite; }
+        .ctaType { animation: ctaTypeKf 0.7s steps(16) both; }
+        @keyframes ctaTypeKf { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+        @keyframes ctaCaretKf { 50% { opacity: 0; } }
 
-        .ctaUfoSvg {
-          filter: drop-shadow(0 0 20px rgba(45,212,191,0.5)) drop-shadow(0 0 14px rgba(242,97,63,0.18));
-          transition: filter 0.4s ease;
-        }
-        .ctaUfoWrap:hover .ctaUfoSvg,
-        .ctaUfoWrap:focus-visible .ctaUfoSvg,
-        .ctaGroup:has(.ctaLink:hover) .ctaUfoSvg,
-        .ctaGroup:has(.ctaLink:focus-visible) .ctaUfoSvg {
-          filter: drop-shadow(0 0 38px rgba(45,212,191,0.9)) drop-shadow(0 0 70px rgba(45,212,191,0.4)) drop-shadow(0 0 26px rgba(242,97,63,0.3));
-        }
-        .ctaUfoWrap:hover .ctaBeamPulse,
-        .ctaUfoWrap:focus-visible .ctaBeamPulse,
-        .ctaGroup:has(.ctaLink:hover) .ctaBeamPulse,
-        .ctaGroup:has(.ctaLink:focus-visible) .ctaBeamPulse {
-          opacity: 0.95;
-        }
+        .ctaStill, .ctaHop { display: block; }
+        .ctaHop { animation: ctaHopKf 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        @keyframes ctaHopKf { 35% { transform: translateY(-14px) scale(1.04, 0.97); } 70% { transform: translateY(0) scale(0.98, 1.02); } }
 
-        .ctaHoverGroup {
-          animation: ctaHoverKf 4.4s ease-in-out infinite;
-          transform-origin: 65px 60px;
+        .ctaShell {
+          fill: color-mix(in srgb, var(--accent) 16%, var(--background));
+          stroke: var(--accent);
+          stroke-width: 1.8;
+          stroke-linejoin: round;
         }
-        @keyframes ctaHoverKf {
-          0%, 100% { transform: translateY(0) rotate(0deg); }
-          25% { transform: translateY(-6px) rotate(-1.4deg); }
-          50% { transform: translateY(0) rotate(0deg); }
-          75% { transform: translateY(-3px) rotate(1.4deg); }
-        }
-        .ctaBeamPulse {
-          animation: ctaBeamPulseKf 3.2s ease-in-out infinite;
-          transform-origin: 65px 66px;
-          transition: opacity 0.4s ease;
-        }
-        @keyframes ctaBeamPulseKf {
-          0%, 100% { opacity: 0.35; }
-          50% { opacity: 0.85; }
-        }
-        .ctaChaseLight { animation: ctaChaseKf 1.4s ease-in-out infinite; }
-        @keyframes ctaChaseKf { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+        .ctaWire { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+        .ctaVisor { fill: #031110; stroke: var(--accent-2); stroke-width: 1.2; }
+        .ctaScan { fill: #5eead4; opacity: 0.25; animation: ctaScanKf 3s linear infinite; }
+        @keyframes ctaScanKf { to { transform: translateY(52px); } }
 
-        .ctaBounce {
-          display: inline-block;
-          animation: ctaBounceKf 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
+        .ctaEyes {
+          fill: #5eead4;
+          filter: drop-shadow(0 0 5px #2dd4bf);
+          transform: translate(var(--look-x, 0px), var(--look-y, 0px));
+          transition: transform 0.15s ease-out;
         }
-        @keyframes ctaBounceKf {
-          0%   { transform: translateY(0) scale(1, 1); }
-          25%  { transform: translateY(-22px) scale(1.05, 0.94); }
-          45%  { transform: translateY(0) scale(0.95, 1.06); }
-          65%  { transform: translateY(-9px) scale(1.02, 0.98); }
-          85%  { transform: translateY(0) scale(0.99, 1.01); }
-          100% { transform: translateY(0) scale(1, 1); }
-        }
+        .ctaBlink { transform-origin: 100px 77px; animation: ctaBlinkKf 4.5s infinite; }
+        @keyframes ctaBlinkKf { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+        .ctaSmile { fill: none; stroke: #5eead4; stroke-width: 4.5; stroke-linecap: round; opacity: 0; }
+        /* Happy eyes while you're on the robot or the button, and on a tap. */
+        .ctaGroup:hover .ctaSmile, .ctaGroup:focus-within .ctaSmile { opacity: 1; }
+        .ctaGroup:hover .ctaBlink, .ctaGroup:focus-within .ctaBlink { opacity: 0; }
 
-        .ctaTextGlow {
-          position: relative;
-          margin-top: -14px;
-          padding: 22px 8px 4px;
+        .ctaTip { fill: var(--accent-2); filter: drop-shadow(0 0 7px var(--accent-2)); }
+        .ctaPing { fill: none; stroke: var(--accent-2); stroke-width: 1.5; transform-origin: 100px 19px; animation: ctaPingKf 1.8s ease-out infinite; }
+        @keyframes ctaPingKf { from { transform: scale(0.8); opacity: 0.9; } to { transform: scale(2.8); opacity: 0; } }
+        .ctaCore { fill: var(--accent-2); filter: drop-shadow(0 0 6px var(--accent-2)); animation: ctaGlowKf 2s ease-in-out infinite; }
+        @keyframes ctaGlowKf { 50% { opacity: 0.45; } }
+
+        .ctaFloat {
+          animation: ctaFloatKf 4s ease-in-out infinite;
+          filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 45%, transparent));
         }
-        .ctaTextGlow::before {
-          content: "";
-          position: absolute;
-          top: -10px;
-          left: 50%;
-          width: 220px;
-          height: 160px;
-          transform: translateX(-50%);
-          background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%);
-          opacity: 0.7;
-          pointer-events: none;
-          z-index: -1;
-          transition: width 0.45s ease, height 0.45s ease, opacity 0.45s ease, background 0.45s ease;
-        }
-        .ctaUfoWrap:hover ~ .ctaTextGlow::before,
-        .ctaUfoWrap:focus-visible ~ .ctaTextGlow::before {
-          width: 320px;
-          height: 230px;
-          opacity: 1;
-          background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 48%, transparent), transparent 75%);
-        }
+        @keyframes ctaFloatKf { 50% { transform: translateY(-7px); } }
+        .ctaWave { transform-origin: 150px 134px; animation: ctaWaveKf 2.6s ease-in-out infinite; }
+        @keyframes ctaWaveKf { 0%, 55%, 100% { transform: rotate(0deg); } 65%, 85% { transform: rotate(-18deg); } 75%, 93% { transform: rotate(16deg); } }
+        .ctaGroup:hover .ctaWave, .ctaGroup:focus-within .ctaWave { animation-duration: 1.1s; }
+
+        .ctaHex { fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: 0.25; animation: ctaHexKf 2.4s ease-in-out infinite; }
+        @keyframes ctaHexKf { 50% { opacity: 0.85; } }
+        .ctaLight { fill: var(--accent); opacity: 0.12; }
 
         @media (prefers-reduced-motion: reduce) {
-          .ctaHoverGroup, .ctaBeamPulse, .ctaChaseLight, .ctaBounce, .ctaGlowHalo, .ctaUfoSvg {
-            animation: none !important;
-            transition: none !important;
-          }
+          .ctaGroup * { animation: none !important; transition: none !important; }
+          .ctaPing { display: none; }
         }
       `}</style>
     </div>
