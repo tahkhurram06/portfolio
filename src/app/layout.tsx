@@ -6,6 +6,7 @@ import HexGridBackground from "../components/BackGround/HexGridBackground";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
 import WelcomeIntro from "../components/WelcomeIntro/WelcomeIntro";
+import Cursor from "../components/Cursor/Cursor";
 import DevConsoleFilter from "../components/DevConsoleFilter/DevConsoleFilter";
 import { themeInitScript } from "../lib/themeScript";
 
@@ -84,6 +85,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Navbar />
         {children}
         <Footer />
+        <Cursor />
       </body>
     </html>
   );

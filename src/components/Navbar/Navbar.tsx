@@ -441,7 +441,7 @@ export default function Navbar() {
           reachable in the corner without opening the hamburger menu at
           all. Hidden at the min-[901px] breakpoint since the full nav
           bar's own Resume button takes over there. Sits below the
-          comet-cursor layers (z-9997+) but above ordinary page content. */}
+          cursor layer (z-100001) but above ordinary page content. */}
       <a
         href="/resume.pdf"
         target="_blank"

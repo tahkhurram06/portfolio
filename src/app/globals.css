@@ -56,9 +56,6 @@ body {
   --hex-line: rgba(13, 148, 136, 0.18);
   --hex-glow: rgba(13, 148, 136, 0.24);
 
-  --cursor-a: #5eead4;
-  --cursor-b: #0d9488;
-  --cursor-c: #0f766e;
 
   --shadow-nav:
     0 10px 30px rgba(15, 118, 110, 0.12),
@@ -104,9 +101,6 @@ body {
   --hex-line: rgba(8, 80, 65, 0.3);
   --hex-glow: rgba(45, 212, 191, 0.4);
 
-  --cursor-a: #99f6e4;
-  --cursor-b: #2dd4bf;
-  --cursor-c: #0f766e;
 
   --shadow-nav: 0 8px 32px rgba(0, 0, 0, 0.4);
   --shadow-surface: 0 6px 20px -6px rgba(45, 212, 191, 0.3);
@@ -152,9 +146,6 @@ body {
     --hex-line: rgba(8, 80, 65, 0.3);
     --hex-glow: rgba(45, 212, 191, 0.4);
 
-    --cursor-a: #99f6e4;
-    --cursor-b: #2dd4bf;
-    --cursor-c: #0f766e;
 
     --shadow-nav: 0 8px 32px rgba(0, 0, 0, 0.4);
     --shadow-surface: 0 6px 20px -6px rgba(45, 212, 191, 0.3);
@@ -251,213 +242,18 @@ body {
   animation-delay: 0.12s;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  body {
-    cursor: none;
-  }
+/* The custom cursor (components/Cursor) replaces the system one. It sets the
+   attribute once it's drawing, so nobody is ever left without a pointer. */
+html[data-cursor],
+html[data-cursor] * {
+  cursor: none !important;
 }
-
-/* ===== Comet cursor =====
-   Three pieces, positioned every frame from HexGridBackground.tsx:
-
-   - .cometHead: the bright "nucleus" that tracks the pointer. Sized up
-     from the old worm cursor and given a slow glow pulse (animated on
-     box-shadow, not transform, so it never fights the per-frame
-     translate/rotate/scale the JS sets on this element).
-
-   - .cometParticle (x N): small glowing dots trailing behind the head,
-     each lagging further behind along the recent movement path.
-     Positioned every frame from JS (translate + scale + opacity only)
-     — no per-particle CSS transform/animation needed. Together they
-     read as a soft drifting trail rather than a hard wedge shape.
-
-   - .cursorRing: three nested rings shown only while hovering something
-     interactive (see INTERACTIVE_SELECTOR in the component) — same
-     look as the orbiting rings around the Hero photo, just smaller.
-     The outer wrapper is positioned by JS (translate only); each ring's
-     spin lives on its own child via the existing ring-spin keyframes,
-     so JS and CSS never touch the same transform. */
-
-.cometHead {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 22px;
-  height: 22px;
-  margin-left: -11px;
-  margin-top: -11px;
-  border-radius: 999px;
-  background: radial-gradient(
-    circle at 35% 35%,
-    var(--cursor-a),
-    var(--cursor-b) 55%,
-    var(--cursor-c)
-  );
-  box-shadow:
-    0 0 10px 3px color-mix(in srgb, var(--cursor-b) 65%, transparent),
-    0 0 26px 9px color-mix(in srgb, var(--cursor-b) 32%, transparent);
-  pointer-events: none;
-  z-index: 9999;
-  will-change: transform;
-  display: none;
-  animation: cometPulse 2.4s ease-in-out infinite;
-}
-
-@keyframes cometPulse {
-  0%,
-  100% {
-    box-shadow:
-      0 0 10px 3px color-mix(in srgb, var(--cursor-b) 65%, transparent),
-      0 0 26px 9px color-mix(in srgb, var(--cursor-b) 32%, transparent);
-  }
-  50% {
-    box-shadow:
-      0 0 15px 5px color-mix(in srgb, var(--cursor-b) 80%, transparent),
-      0 0 36px 14px color-mix(in srgb, var(--cursor-b) 45%, transparent);
-  }
-}
-
-.cometParticle {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
-  margin-top: -6px;
-  border-radius: 999px;
-  background: radial-gradient(
-    circle,
-    var(--cursor-a),
-    var(--cursor-b) 60%,
-    transparent 100%
-  );
-  filter: blur(1px);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 9998;
-  will-change: transform, opacity;
-  display: none;
-}
-
-.cursorRing {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 64px;
-  height: 64px;
-  margin-left: -32px;
-  margin-top: -32px;
-  pointer-events: none;
-  z-index: 9997;
-  opacity: 0;
-  transform: scale(0.7);
-  transition:
-    opacity 0.25s ease,
-    transform 0.25s ease;
-  display: none;
-  will-change: transform;
-}
-
-.cursorRing--active {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.cursorRing__ring {
-  position: absolute;
-  border-radius: 999px;
-  border-style: solid;
-}
-
-.cursorRing__ring--1 {
-  inset: 0;
-  border-width: 2px;
-  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
-  border-top-color: var(--accent-2);
-  box-shadow: 0 0 12px 1px color-mix(in srgb, var(--accent-2) 35%, transparent);
-  animation: cometOrbitSpin 3s linear infinite;
-}
-.cursorRing__ring--1::after {
-  content: "";
-  position: absolute;
-  top: -3px;
-  left: 50%;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  border-radius: 999px;
-  background: var(--accent-2);
-  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--accent-2) 80%, transparent);
-}
-
-.cursorRing__ring--2 {
-  inset: 9%;
-  border-width: 1.5px;
-  border-color: color-mix(in srgb, var(--accent-2) 22%, transparent);
-  border-right-color: var(--accent);
-  box-shadow: 0 0 9px 1px color-mix(in srgb, var(--accent) 30%, transparent);
-  animation: cometOrbitSpin 4.5s linear infinite reverse;
-}
-.cursorRing__ring--2::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: -2px;
-  width: 4px;
-  height: 4px;
-  margin-top: -2px;
-  border-radius: 999px;
-  background: var(--accent);
-  box-shadow: 0 0 7px 2px color-mix(in srgb, var(--accent) 75%, transparent);
-}
-
-.cursorRing__ring--3 {
-  inset: 18%;
-  border-width: 1.5px;
-  border-color: color-mix(in srgb, var(--accent) 18%, transparent);
-  border-bottom-color: var(--accent-2);
-  box-shadow: 0 0 9px 1px color-mix(in srgb, var(--accent-2) 40%, transparent);
-  animation: cometOrbitSpin 6s linear infinite;
-}
-.cursorRing__ring--3::after {
-  content: "";
-  position: absolute;
-  bottom: -2px;
-  left: 50%;
-  width: 3px;
-  height: 3px;
-  margin-left: -1.5px;
-  border-radius: 999px;
-  background: var(--accent-2);
-  box-shadow: 0 0 6px 1.5px color-mix(in srgb, var(--accent-2) 70%, transparent);
-}
-
-@keyframes cometOrbitSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .cometHead,
-  .cometParticle,
-  .cursorRing {
-    display: block;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cometHead {
-    animation: none;
-  }
-  .cometParticle,
-  .cursorRing {
-    display: none !important;
-  }
+html[data-cursor]
+  :is(
+    textarea,
+    input:not([type="submit"], [type="button"], [type="checkbox"], [type="radio"])
+  ) {
+  cursor: text !important;
 }
 
 .hexbg {
