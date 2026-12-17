@@ -143,7 +143,7 @@ export default function StackHologram() {
       dark = root.classList.contains("dark");
       colors = [
         read("--accent"),
-        dark ? read("--accent-mid") : "#0f766e",
+        read("--accent-mid"),
         read("--accent-2"),
       ];
       sprites = colors.map((color) => makeSprite(color, dark));
@@ -515,7 +515,7 @@ export default function StackHologram() {
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="absolute -top-[6%] -left-[6%] h-[112%] w-[112%] cursor-grab touch-pan-y select-none active:cursor-grabbing"
+        className="absolute -top-[6%] -left-[6%] h-[112%] w-[112%] cursor-grab touch-pan-y select-none [mask-image:radial-gradient(closest-side,black_80%,transparent)] active:cursor-grabbing"
       />
 
       <div className="pointer-events-none absolute inset-x-0 -bottom-3 flex flex-col items-center gap-1">
@@ -533,7 +533,7 @@ export default function StackHologram() {
               onClick={() => showRef.current?.(i)}
               aria-label={`Show ${shape.name}`}
               aria-pressed={i === active}
-              className="group/dot flex h-6 items-center px-1 focus-visible:outline-none"
+              className="group/dot flex h-7 items-center px-1.5 focus-visible:outline-none"
             >
               <span
                 className={`block h-1.5 rounded-full transition-all duration-300 group-focus-visible/dot:ring-2 group-focus-visible/dot:ring-(--accent) ${i === active ? "w-5 bg-(--accent-2)" : "w-1.5 bg-(--surface-border-hover) group-hover/dot:bg-(--accent)"}`}

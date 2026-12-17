@@ -7,7 +7,7 @@ export default function PersonalNotes() {
     <section>
       <Reveal>
         <h2
-          className="mb-7 text-[26px] sm:mb-8 sm:text-2xl min-[801px]:text-[22px]"
+          className="mb-7 text-[22px] font-bold sm:mb-8 sm:text-2xl"
           style={{ color: "var(--foreground)" }}
         >
           A few personal notes

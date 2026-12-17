@@ -15,7 +15,7 @@ type Status = "idle" | "submitting" | "success" | "error";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const fieldClass =
-  "w-full rounded-xl border border-[var(--surface-border)] bg-[var(--surface-bg)] px-3.5 py-2.5 text-[14.5px] text-[var(--foreground)] outline-none transition-all duration-200 focus:border-[var(--surface-border-hover)] focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_22%,transparent)]";
+  "w-full rounded-xl border border-[var(--surface-border)] bg-[var(--surface-bg)] px-3.5 py-2.5 text-[16px] sm:text-[14.5px] text-[var(--foreground)] outline-none transition-all duration-200 focus:border-[var(--surface-border-hover)] focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_22%,transparent)]";
 
 export default function ContactForm() {
   const [values, setValues] = useState({ name: "", email: "", message: "" });
@@ -81,7 +81,7 @@ export default function ContactForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="flex h-full flex-col gap-4 rounded-2xl border border-(--surface-border) bg-(--surface-bg) p-6 transition-all duration-250 hover:-translate-y-1 sm:p-7"
+      className="surfaceCard flex h-full flex-col gap-4 rounded-2xl border border-(--surface-border) bg-(--surface-bg) p-6 transition-all duration-250 hover:-translate-y-1 sm:p-7"
     >
       {/* Honeypot field — invisible to real visitors, invisible to
           screen readers, and skipped in keyboard tab order. Bots that
@@ -124,7 +124,7 @@ export default function ContactForm() {
           className={fieldClass}
         />
         {errors.name && (
-          <p className="animate-fade-up mt-1.5 text-[12.5px] text-[#f87171]">
+          <p className="animate-fade-up mt-1.5 text-[12.5px] text-(--danger)">
             {errors.name}
           </p>
         )}
@@ -146,7 +146,7 @@ export default function ContactForm() {
           className={fieldClass}
         />
         {errors.email && (
-          <p className="animate-fade-up mt-1.5 text-[12.5px] text-[#f87171]">
+          <p className="animate-fade-up mt-1.5 text-[12.5px] text-(--danger)">
             {errors.email}
           </p>
         )}
@@ -168,7 +168,7 @@ export default function ContactForm() {
           className={`${fieldClass} flex-1 resize-none leading-relaxed`}
         />
         {errors.message && (
-          <p className="animate-fade-up mt-1.5 text-[12.5px] text-[#f87171]">
+          <p className="animate-fade-up mt-1.5 text-[12.5px] text-(--danger)">
             {errors.message}
           </p>
         )}
@@ -208,7 +208,7 @@ export default function ContactForm() {
           </p>
         )}
         {status === "error" && (
-          <p className="animate-fade-up rounded-xl border border-[rgba(248,113,113,0.4)] bg-[rgba(248,113,113,0.12)] px-3.5 py-2.5 text-[13.5px] font-medium text-[#f87171]">
+          <p className="animate-fade-up rounded-xl border border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-3.5 py-2.5 text-[13.5px] font-medium text-(--danger)">
             Something went wrong. Try again or email me directly.
           </p>
         )}

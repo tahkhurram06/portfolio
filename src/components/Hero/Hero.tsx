@@ -4,7 +4,7 @@ import SocialLinks from "../SocialLinks/SocialLinks";
 
 export default function Hero() {
   return (
-    <section className="mx-auto flex min-h-screen w-full max-w-290 flex-col-reverse items-center justify-center gap-10 px-6 pt-35 pb-16 text-center min-[901px]:min-h-0 min-[901px]:flex-row min-[901px]:justify-center min-[901px]:gap-12 min-[901px]:px-8 min-[901px]:pt-40 min-[901px]:pb-20 min-[901px]:text-left min-[1280px]:min-h-screen min-[1280px]:justify-between">
+    <section className="mx-auto flex min-h-screen w-full max-w-290 flex-col-reverse items-center justify-center gap-10 px-6 pt-35 pb-16 text-center min-[901px]:min-h-0 min-[901px]:flex-row min-[901px]:justify-center min-[901px]:gap-12 min-[901px]:px-8 min-[901px]:pt-40 min-[901px]:pb-20 min-[901px]:text-left min-[1280px]:min-h-screen min-[1280px]:justify-between [@media(max-height:500px)_and_(min-width:600px)]:min-h-0 [@media(max-height:500px)_and_(min-width:600px)]:flex-row [@media(max-height:500px)_and_(min-width:600px)]:gap-6 [@media(max-height:500px)_and_(min-width:600px)]:pt-21 [@media(max-height:500px)_and_(min-width:600px)]:pb-4 [@media(max-height:500px)_and_(min-width:600px)]:[&_h1]:mb-1 [@media(max-height:500px)_and_(min-width:600px)]:[&_h1]:text-[52px] [@media(max-height:500px)_and_(min-width:600px)]:[&_h1+p]:mb-1.5 [@media(max-height:500px)_and_(min-width:600px)]:[&_h1+p+p]:text-[15px]">
       <div className="max-w-full min-[901px]:max-w-140 min-[1280px]:flex-1">
         <p
           className="mb-2 flex items-center justify-center gap-2 text-lg min-[901px]:justify-start"
@@ -39,7 +39,7 @@ export default function Hero() {
       </div>
 
       <div className="flex items-center justify-center min-[1280px]:flex-1">
-        <div className="relative flex aspect-square w-[min(300px,78vw)] items-center justify-center min-[481px]:w-[min(420px,80vw)]">
+        <div className="relative flex aspect-square w-[min(300px,78vw)] items-center justify-center min-[481px]:w-[min(420px,80vw)] [@media(max-height:500px)_and_(min-width:600px)]:w-[min(320px,68svh)]">
           <div className="absolute inset-0 animate-ring-spin rounded-full border-[2.5px] shadow-[0_0_18px_2px_rgba(45,212,191,0.35)]" style={{ borderColor: "color-mix(in srgb, var(--accent) 30%, transparent)", borderTopColor: "var(--accent-2)" }}>
             <span className="absolute -top-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full shadow-[0_0_10px_3px_rgba(242,97,63,0.8)]" style={{ backgroundColor: "var(--accent-2)" }} />
           </div>

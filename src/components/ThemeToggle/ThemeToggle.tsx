@@ -16,7 +16,23 @@ function subscribe(onChange: () => void) {
     attributes: true,
     attributeFilter: ["class"],
   });
-  return () => observer.disconnect();
+
+  // Follow the device while the visitor hasn't picked a theme themselves.
+  const system = window.matchMedia("(prefers-color-scheme: dark)");
+  const follow = () => {
+    try {
+      if (localStorage.getItem("theme")) return;
+    } catch {
+      return;
+    }
+    applyTheme(system.matches);
+  };
+  system.addEventListener("change", follow);
+
+  return () => {
+    observer.disconnect();
+    system.removeEventListener("change", follow);
+  };
 }
 
 const getIsDark = () => document.documentElement.classList.contains("dark");

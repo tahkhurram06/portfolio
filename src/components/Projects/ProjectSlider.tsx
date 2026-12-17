@@ -85,7 +85,7 @@ export default function ProjectSlider({ projects }: { projects: Project[] }) {
             <FaArrowLeft size={14} />
           </button>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center">
             {Array.from({ length: count }, (_, i) => (
               <button
                 key={i}
@@ -93,7 +93,7 @@ export default function ProjectSlider({ projects }: { projects: Project[] }) {
                 onClick={() => goTo(i)}
                 aria-label={`Show slide ${i + 1} of ${count}`}
                 aria-current={i === index}
-                className="group/dot flex h-6 items-center px-1 focus-visible:outline-none"
+                className="group/dot flex h-8 items-center px-1.5 focus-visible:outline-none"
               >
                 <span
                   className={`block h-2 rounded-full transition-all duration-300 group-focus-visible/dot:ring-2 group-focus-visible/dot:ring-(--accent) ${i === index ? "w-6 bg-(--accent)" : "w-2 bg-(--surface-border-hover) group-hover/dot:bg-(--accent)"}`}

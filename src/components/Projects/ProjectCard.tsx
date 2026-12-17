@@ -34,7 +34,7 @@ export default function ProjectCard({ project }: { project: Project }) {
       onPointerMove={trackPointer}
       className="group/card relative h-full rounded-2xl transition-[translate,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_-18px_color-mix(in_srgb,var(--accent)_55%,transparent)]"
     >
-      <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-(--surface-border) bg-(--surface-bg) transition-colors duration-300 group-hover/card:border-(--surface-border-hover)">
+      <div className="surfaceCard relative flex h-full flex-col overflow-hidden rounded-2xl border border-(--surface-border) bg-(--surface-bg) transition-colors duration-300 group-hover/card:border-(--surface-border-hover)">
         <div className="relative aspect-21/10 overflow-hidden border-b border-(--surface-border)">
           {image ? (
             <Image

@@ -13,7 +13,7 @@ export default function Contact() {
 
       <h1
         className="mb-4 text-[clamp(28px,4.5vw,40px)] leading-tight font-extrabold tracking-tight bg-clip-text text-transparent"
-        style={{ backgroundImage: "linear-gradient(to right, var(--accent), #5eead4, var(--accent-2))" }}
+        style={{ backgroundImage: "linear-gradient(to right, var(--accent), var(--accent-mid), var(--accent-2))" }}
       >
         Let&apos;s work together.
       </h1>
