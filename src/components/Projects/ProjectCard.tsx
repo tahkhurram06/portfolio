@@ -90,20 +90,25 @@ export default function ProjectCard({ project }: { project: Project }) {
             ))}
 
             {githubHref && (
-              <a
-                href={githubHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${title} on GitHub`}
-                className="group/gh relative z-10 ml-auto flex h-7 w-7 items-center overflow-hidden rounded-full border border-(--surface-border) bg-(--surface-bg) text-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:w-auto hover:border-(--accent-2) hover:bg-(--surface-bg-hover) hover:pr-3 hover:text-(--accent-2) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center">
-                  <FaGithub size={15} />
-                </span>
-                <span className="flex max-w-0 items-center gap-1 overflow-hidden text-[11px] font-medium whitespace-nowrap opacity-0 transition-all delay-75 duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/gh:max-w-35 group-hover/gh:opacity-100">
-                  View on GitHub <span aria-hidden="true">→</span>
-                </span>
-              </a>
+              // The slot keeps its size; the link grows leftwards over the
+              // tags. Widening in the row would wrap it to a new line, away
+              // from the pointer, and make it flicker.
+              <span className="relative z-10 ml-auto h-7 w-7 shrink-0">
+                <a
+                  href={githubHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${title} on GitHub`}
+                  className="group/gh absolute top-0 right-0 flex h-7 w-max items-center overflow-hidden rounded-full border border-(--surface-border) bg-background text-foreground transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:border-(--accent-2) hover:pr-3 hover:text-(--accent-2) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center">
+                    <FaGithub size={15} />
+                  </span>
+                  <span className="flex max-w-0 items-center gap-1 overflow-hidden text-[11px] font-medium whitespace-nowrap opacity-0 transition-all delay-75 duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/gh:max-w-35 group-hover/gh:opacity-100">
+                    View on GitHub <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              </span>
             )}
           </div>
         </div>
