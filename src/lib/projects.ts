@@ -23,6 +23,24 @@ export const projects: Project[] = [
     githubHref: "https://github.com/tahkhurram06/kaamconnect-frontend",
     image: "/projects/kaamconnect.png",
   },
+  {
+    title: "Qatra",
+    description:
+      "Report leaks and flooded streets in Karachi on a live map, with Urdu voice input, Gemini photo checks and water tanker tracking. Built for a hack day.",
+    tags: ["Next.js", "TypeScript", "PostgreSQL", "Gemini API"],
+    gradient: "linear-gradient(135deg, #0f766e, #2dd4bf)",
+    href: "https://qatra-virid.vercel.app",
+    githubHref: "https://github.com/tahkhurram06/qatra",
+    image: "/projects/qatra.png",
+  },
+  {
+    title: "SiteScope",
+    description:
+      "Website audit in plain English: a score out of 100 and a ranked list of fixes for security, SEO, accessibility and speed.",
+    tags: ["Next.js", "TypeScript", "PostgreSQL"],
+    gradient: "linear-gradient(135deg, #0d9488, #2dd4bf)",
+    image: "/projects/sitescope.png",
+  },
    {
     title: "SMIT Portal Mockup",
     description:
