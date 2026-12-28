@@ -36,9 +36,11 @@ export const projects: Project[] = [
   {
     title: "SiteScope",
     description:
-      "Website audit in plain English: a score out of 100 and a ranked list of fixes for security, SEO, accessibility and speed.",
-    tags: ["Next.js", "TypeScript", "PostgreSQL"],
+      "Free website audit in plain English: a score out of 100 and a ranked fix list for security, SEO, accessibility and speed. Safe to point at any URL, with a CLI and a GitHub Action.",
+    tags: ["Next.js", "TypeScript", "PostgreSQL", "GitHub Actions"],
     gradient: "linear-gradient(135deg, #0d9488, #2dd4bf)",
+    href: "https://sitescope-liart.vercel.app",
+    githubHref: "https://github.com/tahkhurram06/sitescope",
     image: "/projects/sitescope.png",
   },
    {
