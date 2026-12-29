@@ -1,0 +1,19 @@
+name: Site audit
+
+# Audits the live portfolio with SiteScope, on demand and every Monday.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: tahkhurram06/sitescope@v1
+        with:
+          url: https://taha-khurram.vercel.app
+          min-score: 75
