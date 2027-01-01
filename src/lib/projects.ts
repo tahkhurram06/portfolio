@@ -43,6 +43,16 @@ export const projects: Project[] = [
     githubHref: "https://github.com/tahkhurram06/sitescope",
     image: "/projects/sitescope.png",
   },
+  {
+    title: "City Pulse",
+    description:
+      "Live 3D map of Boston's buses, trains and ferries, with real-time arrivals, service alerts, stats and time-lapse replay.",
+    tags: ["JavaScript", "MapLibre GL", "MBTA API"],
+    gradient: "linear-gradient(135deg, #0f766e, #2dd4bf)",
+    href: "https://city-pulse-olive.vercel.app",
+    githubHref: "https://github.com/tahkhurram06/city-pulse",
+    image: "/projects/city-pulse.jpg",
+  },
    {
     title: "SMIT Portal Mockup",
     description:
