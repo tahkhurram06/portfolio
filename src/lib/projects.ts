@@ -53,6 +53,16 @@ export const projects: Project[] = [
     githubHref: "https://github.com/tahkhurram06/city-pulse",
     image: "/projects/city-pulse.jpg",
   },
+  {
+    title: "Orbit Lab",
+    description:
+      "3D gravity sandbox: throw planets, crash galaxies and bend light around a black hole. Rewind time, play missions and share your universe.",
+    tags: ["JavaScript", "WebGL2", "Physics"],
+    gradient: "linear-gradient(135deg, #0d9488, #2dd4bf)",
+    href: "https://orbit-lab-chi.vercel.app",
+    githubHref: "https://github.com/tahkhurram06/orbit-lab",
+    image: "/projects/orbit-lab.jpg",
+  },
    {
     title: "SMIT Portal Mockup",
     description:
